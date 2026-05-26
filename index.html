@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Melissa &amp; Brian · Ceremony Notes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Mea+Culpa&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --ink:        #2a2622;
+      --ink-soft:   #5a524a;
+      --cream:      #f5efe4;
+      --cream-deep: #ece4d3;
+      --oxblood:    #7a2e35;
+      --oxblood-2:  #9d4a52;
+      --gold:       #b08947;
+      --rose:       #d4a5a0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--cream);
+      color: var(--ink);
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: 18px;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* paper grain */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 0.16 0 0 0 0 0.15 0 0 0 0 0.13 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      opacity: 0.55;
+      mix-blend-mode: multiply;
+    }
+
+    /* warm light wash */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse at 18% -10%, rgba(212, 165, 160, 0.22), transparent 55%),
+        radial-gradient(ellipse at 110% 110%, rgba(176, 137, 71, 0.14), transparent 50%);
+    }
+
+    .stage {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      padding: clamp(2rem, 5vw, 4rem) clamp(1.5rem, 5vw, 4rem);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* masthead */
+    .masthead {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: baseline;
+      gap: 1rem;
+      border-bottom: 1px solid var(--ink);
+      padding-bottom: 1rem;
+      margin-bottom: clamp(3rem, 8vh, 6rem);
+      font-variant: small-caps;
+      letter-spacing: 0.2em;
+      font-size: 0.74rem;
+      color: var(--ink-soft);
+    }
+    .masthead .center {
+      font-family: 'Fraunces', serif;
+      font-style: italic;
+      font-variant: normal;
+      letter-spacing: 0.02em;
+      font-size: 0.95rem;
+      color: var(--ink);
+    }
+    .masthead .right { text-align: right; }
+
+    /* progress */
+    .progress {
+      display: flex;
+      gap: 0.55rem;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto clamp(2rem, 5vh, 3rem);
+      opacity: 0;
+      transition: opacity 0.4s;
+      height: 8px;
+    }
+    .progress.visible { opacity: 1; }
+    .progress-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--ink);
+      opacity: 0.18;
+      transition: opacity 0.4s, transform 0.4s, background 0.4s;
+    }
+    .progress-dot.done   { opacity: 0.45; }
+    .progress-dot.active {
+      opacity: 1;
+      transform: scale(1.7);
+      background: var(--oxblood);
+    }
+
+    main.canvas {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 760px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .card {
+      width: 100%;
+      display: none;
+    }
+    .card.active {
+      display: block;
+      animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .step-num {
+      font-family: 'Fraunces', serif;
+      font-variation-settings: 'opsz' 144, 'wght' 300, 'SOFT' 50, 'WONK' 1;
+      font-style: italic;
+      font-size: clamp(3rem, 8vw, 5.5rem);
+      color: var(--oxblood);
+      line-height: 1;
+      margin-bottom: 0.25rem;
+      display: block;
+    }
+
+    .eyebrow {
+      font-family: 'Fraunces', serif;
+      font-variant: small-caps;
+      letter-spacing: 0.24em;
+      font-size: 0.85rem;
+      color: var(--ink-soft);
+      margin-bottom: 1.5rem;
+      display: block;
+    }
+
+    h1, h2, .display {
+      font-family: 'Fraunces', serif;
+      font-variation-settings: 'opsz' 144, 'wght' 400, 'SOFT' 30;
+      font-weight: 400;
+      line-height: 1.05;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+    h1 { font-size: clamp(2.4rem, 7vw, 4.4rem); margin-bottom: 1.25rem; }
+    h2 { font-size: clamp(1.8rem, 5vw, 3rem);   margin-bottom: 1rem; }
+
+    h1 em, h2 em, .display em {
+      font-family: 'Fraunces', serif;
+      font-variation-settings: 'opsz' 144, 'wght' 300, 'SOFT' 100, 'WONK' 1;
+      font-style: italic;
+      color: var(--oxblood);
+    }
+
+    .lede {
+      font-size: 1.2rem;
+      color: var(--ink-soft);
+      margin-bottom: 2rem;
+      max-width: 54ch;
+      font-style: italic;
+    }
+
+    /* monogram */
+    .monogram {
+      font-family: 'Mea Culpa', cursive;
+      font-size: clamp(7rem, 20vw, 12rem);
+      line-height: 0.85;
+      color: var(--oxblood);
+      text-align: center;
+      margin: 1.5rem 0 1rem;
+      letter-spacing: -0.04em;
+    }
+
+    /* fields */
+    .field { margin-bottom: 1.75rem; }
+
+    .label {
+      display: block;
+      font-variant: small-caps;
+      letter-spacing: 0.2em;
+      font-size: 0.8rem;
+      color: var(--ink-soft);
+      margin-bottom: 0.55rem;
+    }
+    .label .num {
+      font-family: 'Fraunces', serif;
+      font-style: italic;
+      font-variant: normal;
+      color: var(--oxblood);
+      margin-right: 0.6rem;
+      letter-spacing: 0;
+    }
+
+    .input, .textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(42,38,34,0.35);
+      padding: 0.55rem 0 0.5rem;
+      font-family: 'EB Garamond', serif;
+      font-size: 1.15rem;
+      color: var(--ink);
+      transition: border-color 0.3s;
+      resize: vertical;
+    }
+    .input:focus, .textarea:focus {
+      outline: none;
+      border-bottom-color: var(--oxblood);
+    }
+    .textarea {
+      min-height: 5rem;
+      line-height: 1.55;
+    }
+    .input::placeholder, .textarea::placeholder {
+      color: var(--ink-soft);
+      opacity: 0.55;
+      font-style: italic;
+    }
+
+    .pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+    @media (max-width: 640px) {
+      .pair { grid-template-columns: 1fr; gap: 0; }
+    }
+
+    /* chips */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.4rem;
+    }
+    .chip { position: relative; }
+    .chip input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .chip label {
+      display: inline-block;
+      padding: 0.5rem 1.1rem;
+      border: 1px solid rgba(42,38,34,0.4);
+      border-radius: 999px;
+      font-size: 0.98rem;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.25s ease;
+      background: transparent;
+      font-family: 'EB Garamond', serif;
+    }
+    .chip input:checked + label {
+      background: var(--ink);
+      color: var(--cream);
+      border-color: var(--ink);
+    }
+    .chip label:hover { border-color: var(--oxblood); }
+    .chip input:focus-visible + label {
+      outline: 2px solid var(--oxblood);
+      outline-offset: 2px;
+    }
+
+    /* nav */
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(42, 38, 34, 0.14);
+      gap: 1rem;
+    }
+
+    .btn {
+      font-family: 'Fraunces', serif;
+      font-variant: small-caps;
+      letter-spacing: 0.22em;
+      font-size: 0.88rem;
+      padding: 0.85rem 1.8rem;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: var(--cream);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border-radius: 0;
+      font-weight: 400;
+    }
+    .btn:hover {
+      background: var(--oxblood);
+      border-color: var(--oxblood);
+    }
+    .btn.ghost {
+      background: transparent;
+      color: var(--ink);
+    }
+    .btn.ghost:hover {
+      color: var(--oxblood);
+      background: transparent;
+      border-color: var(--oxblood);
+    }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin: 1.5rem 0 0.5rem;
+      color: var(--gold);
+      font-family: 'Fraunces', serif;
+      font-style: italic;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      height: 1px;
+      flex: 1;
+      max-width: 80px;
+      background: var(--gold);
+      opacity: 0.55;
+    }
+
+    .colophon {
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--ink-soft);
+      font-variant: small-caps;
+      letter-spacing: 0.24em;
+      margin-top: 3rem;
+      padding-top: 2rem;
+    }
+    .colophon em { font-style: italic; font-variant: normal; letter-spacing: 0.02em; }
+
+    .thanks { text-align: center; max-width: 540px; margin: 0 auto; }
+    .thanks .lede { margin-left: auto; margin-right: auto; }
+
+    /* loader */
+    .loader {
+      display: inline-block;
+      width: 12px; height: 12px;
+      border: 2px solid var(--cream);
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-right: 0.5rem;
+      vertical-align: -1px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .err {
+      color: var(--oxblood);
+      font-style: italic;
+      font-size: 0.92rem;
+      margin-top: 1rem;
+      text-align: right;
+    }
+
+    .reveal > * {
+      opacity: 0;
+      transform: translateY(12px);
+      animation: rev 0.7s ease-out forwards;
+    }
+    .reveal > *:nth-child(1) { animation-delay: 0.05s; }
+    .reveal > *:nth-child(2) { animation-delay: 0.18s; }
+    .reveal > *:nth-child(3) { animation-delay: 0.32s; }
+    .reveal > *:nth-child(4) { animation-delay: 0.46s; }
+    .reveal > *:nth-child(5) { animation-delay: 0.60s; }
+    .reveal > *:nth-child(6) { animation-delay: 0.74s; }
+    @keyframes rev {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .honey { position: absolute; left: -9999px; }
+
+    .center-card { text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <header class="masthead">
+      <span>The Ceremony</span>
+      <span class="center">Notes from the Couple</span>
+      <span class="right">No. 01 · MMXXVI</span>
+    </header>
+
+    <div class="progress" id="progress" aria-hidden="true"></div>
+
+    <main class="canvas">
+      <!-- 0 · welcome -->
+      <section class="card active" data-step="0">
+        <div class="reveal center-card">
+          <span class="eyebrow">An Invitation</span>
+          <div class="monogram">M&nbsp;&amp;&nbsp;B</div>
+          <h1 class="display">A few <em>questions</em>, from your<br />cousin &amp; soon-to-be officiant.</h1>
+          <p class="lede" style="margin-left:auto;margin-right:auto;">
+            Help me write something that sounds like <em>you</em>. There are no wrong answers — short, scribbled, voice-memo-transcribed, all welcome. Six small steps, about five minutes.
+          </p>
+          <div class="divider">·</div>
+        </div>
+        <div class="nav">
+          <span></span>
+          <button class="btn" type="button" data-next>Begin →</button>
+        </div>
+      </section>
+
+      <!-- 1 · how & when -->
+      <section class="card" data-step="1">
+        <span class="step-num">i.</span>
+        <span class="eyebrow">Your Story</span>
+        <h2 class="display">How did it <em>begin</em>?</h2>
+
+        <div class="field">
+          <label class="label" for="met"><span class="num">01</span>How did you two meet?</label>
+          <textarea class="textarea" id="met" name="how_you_met" placeholder="Set the scene…"></textarea>
+        </div>
+
+        <div class="field">
+          <label class="label" for="knew"><span class="num">02</span>When did you know this was it?</label>
+          <textarea class="textarea" id="knew" name="when_you_knew" placeholder="A moment, a feeling, a slow realization…"></textarea>
+        </div>
+
+        <div class="nav">
+          <button class="btn ghost" type="button" data-prev>← Back</button>
+          <button class="btn" type="button" data-next>Continue →</button>
+        </div>
+      </section>
+
+      <!-- 2 · love -->
+      <section class="card" data-step="2">
+        <span class="step-num">ii.</span>
+        <span class="eyebrow">In Each Other's Words</span>
+        <h2 class="display">What do you <em>love</em> about each other?</h2>
+        <p class="lede">The specific things. The weird things. The things you wouldn't say out loud at dinner.</p>
+
+        <div class="pair">
+          <div class="field">
+            <label class="label" for="m_about_b"><span class="num">03</span>Melissa, on Brian</label>
+            <textarea class="textarea" id="m_about_b" name="melissa_on_brian" placeholder="Something about him…"></textarea>
+          </div>
+          <div class="field">
+            <label class="label" for="b_about_m"><span class="num">04</span>Brian, on Melissa</label>
+            <textarea class="textarea" id="b_about_m" name="brian_on_melissa" placeholder="Something about her…"></textarea>
+          </div>
+        </div>
+
+        <div class="nav">
+          <button class="btn ghost" type="button" data-prev>← Back</button>
+          <button class="btn" type="button" data-next>Continue →</button>
+        </div>
+      </section>
+
+      <!-- 3 · stories -->
+      <section class="card" data-step="3">
+        <span class="step-num">iii.</span>
+        <span class="eyebrow">Folklore</span>
+        <h2 class="display">Any <em>stories</em> I should know?</h2>
+        <p class="lede">Early dates, inside jokes, small disasters, moments that capture you. The more the better.</p>
+
+        <div class="field">
+          <label class="label" for="stories"><span class="num">05</span>Anything funny, sweet, or unforgettable</label>
+          <textarea class="textarea" id="stories" name="stories" placeholder="Bullet points are perfect…" style="min-height:9rem;"></textarea>
+        </div>
+
+        <div class="nav">
+          <button class="btn ghost" type="button" data-prev>← Back</button>
+          <button class="btn" type="button" data-next>Continue →</button>
+        </div>
+      </section>
+
+      <!-- 4 · preferences -->
+      <section class="card" data-step="4">
+        <span class="step-num">iv.</span>
+        <span class="eyebrow">The Ceremony, Practically</span>
+        <h2 class="display">How should it <em>feel</em>?</h2>
+
+        <div class="field">
+          <label class="label"><span class="num">06</span>Length</label>
+          <div class="chips">
+            <span class="chip"><input type="radio" id="t1" name="length" value="~ 10 min — short &amp; sweet"><label for="t1">~ 10 min</label></span>
+            <span class="chip"><input type="radio" id="t2" name="length" value="15–20 min"><label for="t2">15–20 min</label></span>
+            <span class="chip"><input type="radio" id="t3" name="length" value="~ 30 min"><label for="t3">~ 30 min</label></span>
+            <span class="chip"><input type="radio" id="t4" name="length" value="No preference"><label for="t4">You decide</label></span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label"><span class="num">07</span>Mood</label>
+          <div class="chips">
+            <span class="chip"><input type="radio" id="m1" name="mood" value="Mostly funny"><label for="m1">Mostly funny</label></span>
+            <span class="chip"><input type="radio" id="m2" name="mood" value="Heartfelt with humor"><label for="m2">Heartfelt + humor</label></span>
+            <span class="chip"><input type="radio" id="m3" name="mood" value="Mostly heartfelt"><label for="m3">Heartfelt</label></span>
+            <span class="chip"><input type="radio" id="m4" name="mood" value="Traditional &amp; solemn"><label for="m4">Traditional</label></span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label"><span class="num">08</span>Writing your own vows?</label>
+          <div class="chips">
+            <span class="chip"><input type="radio" id="v1" name="own_vows" value="Yes — we're writing our own"><label for="v1">Yes</label></span>
+            <span class="chip"><input type="radio" id="v2" name="own_vows" value="No — please include traditional vows"><label for="v2">No — please include them</label></span>
+            <span class="chip"><input type="radio" id="v3" name="own_vows" value="Still deciding"><label for="v3">Still deciding</label></span>
+          </div>
+        </div>
+
+        <div class="nav">
+          <button class="btn ghost" type="button" data-prev>← Back</button>
+          <button class="btn" type="button" data-next>Continue →</button>
+        </div>
+      </section>
+
+      <!-- 5 · fine print -->
+      <section class="card" data-step="5">
+        <span class="step-num">v.</span>
+        <span class="eyebrow">The Fine Print</span>
+        <h2 class="display">Anything else I should <em>know</em>?</h2>
+
+        <div class="field">
+          <label class="label" for="avoid"><span class="num">09</span>Please don't mention…</label>
+          <textarea class="textarea" id="avoid" name="please_avoid" placeholder="Exes, embarrassing stories, family topics, anything off-limits…"></textarea>
+        </div>
+
+        <div class="field">
+          <label class="label" for="other"><span class="num">10</span>Other preferences or must-haves</label>
+          <textarea class="textarea" id="other" name="other_preferences" placeholder="Readings, religious or spiritual elements, people to acknowledge, traditions to include or skip…"></textarea>
+        </div>
+
+        <div class="field">
+          <label class="label" for="names"><span class="num">·</span>Who's filling this out?</label>
+          <input class="input" id="names" name="submitted_by" placeholder="Melissa, Brian, or both" />
+        </div>
+
+        <input type="text" name="_honey" class="honey" tabindex="-1" autocomplete="off" />
+
+        <div class="nav">
+          <button class="btn ghost" type="button" data-prev>← Back</button>
+          <button class="btn" type="button" id="submit-btn">Send to Kyle ✶</button>
+        </div>
+        <p class="err" id="err" style="display:none;"></p>
+      </section>
+
+      <!-- 6 · thanks -->
+      <section class="card thanks" data-step="6">
+        <div class="reveal">
+          <span class="eyebrow">Received with love</span>
+          <div class="monogram">M&nbsp;&amp;&nbsp;B</div>
+          <h2 class="display">Thank <em>you</em>.</h2>
+          <p class="lede">
+            Your answers just landed in Kyle's inbox. He'll follow up if anything needs a second pass. Now go enjoy being engaged.
+          </p>
+          <div class="divider">·</div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="colophon">
+      Made with care · <em>For Melissa &amp; Brian</em> · MMXXVI
+    </footer>
+  </div>
+
+  <script>
+    const cards = [...document.querySelectorAll('.card')];
+    const FORM_STEPS = [1, 2, 3, 4, 5]; // steps that count toward progress
+    const progressEl = document.getElementById('progress');
+    let current = 0;
+
+    function renderProgress() {
+      progressEl.innerHTML = '';
+      const idx = FORM_STEPS.indexOf(current);
+      const visible = idx !== -1;
+      progressEl.classList.toggle('visible', visible);
+      if (!visible) return;
+      FORM_STEPS.forEach((_, i) => {
+        const d = document.createElement('span');
+        d.className = 'progress-dot';
+        if (i < idx)  d.classList.add('done');
+        if (i === idx) d.classList.add('active');
+        progressEl.appendChild(d);
+      });
+    }
+
+    function show(i) {
+      if (i < 0 || i >= cards.length) return;
+      cards.forEach((c, k) => c.classList.toggle('active', k === i));
+      current = i;
+      renderProgress();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('[data-next]').forEach(b => b.addEventListener('click', () => show(current + 1)));
+    document.querySelectorAll('[data-prev]').forEach(b => b.addEventListener('click', () => show(current - 1)));
+
+    document.getElementById('submit-btn').addEventListener('click', async () => {
+      const btn = document.getElementById('submit-btn');
+      const errEl = document.getElementById('err');
+      errEl.style.display = 'none';
+
+      const data = {};
+      document.querySelectorAll('.input, .textarea').forEach(el => {
+        if (el.name && el.value.trim()) data[el.name] = el.value.trim();
+      });
+      document.querySelectorAll('input[type=radio]:checked').forEach(el => {
+        data[el.name] = el.value;
+      });
+
+      const honey = document.querySelector('input[name=_honey]').value;
+      if (honey) return;
+
+      data._subject  = `Ceremony notes — ${data.submitted_by || 'Melissa & Brian'}`;
+      data._template = 'table';
+      data._captcha  = 'false';
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="loader"></span>Sending…';
+
+      try {
+        const res = await fetch('https://formsubmit.co/ajax/kyle.curtin@icloud.com', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify(data)
+        });
+        if (!res.ok) throw new Error('Submission failed');
+        show(cards.length - 1);
+      } catch (e) {
+        btn.disabled = false;
+        btn.textContent = 'Send to Kyle ✶';
+        errEl.textContent = 'Something went wrong sending — please try again, or text Kyle directly.';
+        errEl.style.display = 'block';
+      }
+    });
+
+    renderProgress();
+  </script>
+</body>
+</html>
